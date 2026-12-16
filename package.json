@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start -p 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
@@ -13,6 +14,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --conditions=react-server prisma/seed.ts",
+    "db:bootstrap": "tsx scripts/bootstrap.ts",
     "db:reset": "prisma migrate reset --force",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",

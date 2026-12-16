@@ -33,3 +33,9 @@ See `.env.example`. Key points: `AUTH_SECRET` mandatory; `STORAGE_DRIVER=local` 
 - **TLS & proxy:** serve only over HTTPS behind a reverse proxy (HSTS is sent on every response). Bind the app to localhost in `docker-compose.yml` (`127.0.0.1:3000:3000`) when the proxy runs on the same host. Set `TRUST_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For` so login rate limits use the real client address.
 - **Migrations:** applied on container start with `prisma migrate deploy` (non-destructive). Never run `migrate reset` on production.
 - **Scaling:** single instance by default; for multiple instances move rate limiting to a shared store and uploads to object storage.
+
+## Vercel: database, migrations and the first admin (added 2026-12-16)
+- `npm run vercel-build` (`scripts/vercel-build.mjs`) is what Vercel runs. On **Production** deploys only it runs `prisma migrate deploy` and `scripts/bootstrap.ts` before `next build`; Preview deploys never touch the database.
+- `scripts/bootstrap.ts` is idempotent and never deletes data: company, permissions, roles, departments, and — only when `BOOTSTRAP_ADMIN_EMAIL` + `BOOTSTRAP_ADMIN_PASSWORD` (≥ 12 chars, optional `BOOTSTRAP_ADMIN_NAME`) are set for Production and no active Super Admin exists — the first Super Admin. Remove those two variables after the first sign-in, then create real users in **Users & Roles**.
+- Keep `ENABLE_DEMO_LOGIN` / `ALLOW_DEMO_LOGIN_IN_PRODUCTION` = `false` on Production unless Vercel Authentication is on. Never run `db:seed` against Production.
+- Give Preview its own database: Production and Preview currently share `DATABASE_URL`.
