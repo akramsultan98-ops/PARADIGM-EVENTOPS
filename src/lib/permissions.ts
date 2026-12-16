@@ -31,25 +31,27 @@ export const PERMISSIONS = {
   "knowledge.manage": "Manage the knowledge base and imports",
   "audit.read": "View audit history",
   "brain.use": "Use Akram Brain memory: teach, approve, correct and revoke your own memories",
+  "expense.record": "Record daily expenses and per diem, plan crew per day",
+  "expense.approve": "Approve or reject daily expenses and per diem",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
 
-const DEPT_MANAGER: Permission[] = ["project.read", "submission.create", "submission.submit", "submission.review", "documents.upload", "ai.use", "execution.update", "export.run", "risk.manage", "schedule.edit"];
+const DEPT_MANAGER: Permission[] = ["project.read", "submission.create", "submission.submit", "submission.review", "documents.upload", "ai.use", "execution.update", "export.run", "risk.manage", "schedule.edit", "expense.record"];
 
 export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   SUPER_ADMIN: ALL_PERMISSIONS,
-  PROJECT_MANAGER: ["project.read", "project.create", "project.edit", "project.assign", "submission.create", "submission.submit", "plan.generate", "plan.review", "plan.approve", "schedule.edit", "budget.read", "procurement.manage", "execution.update", "risk.manage", "export.run", "documents.upload", "ai.use", "standards.manage", "audit.read", "brain.use"],
-  ACCOUNT_MANAGER: ["project.read", "project.create", "project.edit", "submission.create", "submission.submit", "documents.upload", "ai.use", "export.run", "budget.read", "brain.use"],
+  PROJECT_MANAGER: ["project.read", "project.create", "project.edit", "project.assign", "submission.create", "submission.submit", "plan.generate", "plan.review", "plan.approve", "schedule.edit", "budget.read", "procurement.manage", "execution.update", "risk.manage", "export.run", "documents.upload", "ai.use", "standards.manage", "audit.read", "brain.use", "expense.record", "expense.approve"],
+  ACCOUNT_MANAGER: ["project.read", "project.create", "project.edit", "submission.create", "submission.submit", "documents.upload", "ai.use", "export.run", "budget.read", "brain.use", "expense.record"],
   PRODUCTION_MANAGER: [...DEPT_MANAGER, "standards.manage"],
   AV_MANAGER: [...DEPT_MANAGER, "standards.manage"],
   LOGISTICS_MANAGER: [...DEPT_MANAGER, "standards.manage"],
   ACCOMMODATION_MANAGER: DEPT_MANAGER,
   CREATIVE_MANAGER: DEPT_MANAGER,
   PROCUREMENT_MANAGER: [...DEPT_MANAGER, "procurement.manage", "vendors.manage", "budget.read"],
-  FINANCE: ["project.read", "budget.read", "budget.approve", "procurement.approve", "export.run", "ai.use", "audit.read"],
-  DEPARTMENT_MEMBER: ["project.read", "submission.create", "submission.submit", "documents.upload", "execution.update", "ai.use"],
+  FINANCE: ["project.read", "budget.read", "budget.approve", "procurement.approve", "export.run", "ai.use", "audit.read", "expense.record", "expense.approve"],
+  DEPARTMENT_MEMBER: ["project.read", "submission.create", "submission.submit", "documents.upload", "execution.update", "ai.use", "expense.record"],
   VIEWER: ["project.read"],
 };
 

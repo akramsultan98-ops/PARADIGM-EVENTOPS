@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 export const PROJECT_TABS = [
-  ["overview", "Overview"], ["brief", "Project Brief"], ["inputs", "Department Inputs"], ["planning", "Master Planning"], ["production", "Production"], ["av", "AV & Technical"],
+  ["overview", "Overview"], ["crew", "Crew per day"], ["expenses", "Daily expenses"], ["brief", "Project Brief"], ["inputs", "Department Inputs"], ["planning", "Master Planning"], ["production", "Production"], ["av", "AV & Technical"],
   ["logistics", "Logistics"], ["accommodation", "Accommodation"], ["creative", "Creative & Branding"], ["timeline", "Timeline"], ["gantt", "Gantt"], ["boq", "BOQ"],
   ["manpower", "Manpower"], ["procurement", "Procurement"], ["risks", "Risk Register"], ["budget", "Budget"], ["execution", "Site Execution"], ["documents", "Documents"],
   ["approvals", "Approvals"], ["activity", "Activity History"],

@@ -21,6 +21,20 @@ _Last updated: 2026-11-24 (session 4 — Akram Brain: persistent memory & learni
 | `npm run build` | blocked in the sandbox (fonts.googleapis.com); **passes on Vercel** — preview deployment of `7de772a` READY. `/brain` not yet visually checked |
 
 
+## Session 5 — daily operations: crew per day + daily expenses (branch `claude/daily-ops-crew-expenses`, 2026-12-16)
+Built on `claude/akram-brain-memory`. EventOps stays standalone (no Paradigm People link).
+
+| Area | What changed |
+|---|---|
+| Engine `src/engines/daily-ops.ts` | Cairo event days (setup / event / dismantle), crew grid per day × department × role (planned / came / engine suggestion), warnings (above plan, outside window, needed trade not planned), expense validation, per-day and project totals with **per diem in its own ledger**, expected per diem = people that day × rate, variance; never mixes currencies |
+| Schema + migration `20261216150000_daily_ops` | `CrewDayPlan`, `Expense` (+ enums), `Project.perDiemRate/perDiemCurrency`; DB CHECKs: per diem ⇔ PER_DIEM ledger, amount > 0, per diem headcount ≥ 1, counts ≥ 0; inserts permissions `expense.record` / `expense.approve` and grants them on existing databases |
+| Actions `src/server/actions/daily-ops.ts` | save / copy / delete crew day (department-scoped), record expense (receipt must belong to the project), approve / reject (four-eyes, atomic claim, reason required on reject), delete own submitted entry, set per diem rate |
+| UI | Project tabs **Crew per day** and **Daily expenses** (mobile quick-add with camera receipt, per diem asks for headcount); staff without `budget.read` see only their own entries |
+| Export | `/api/projects/[id]/daily-ops` → Daily summary · Per diem · Operations expenses · Crew per day (money sheets need `budget.read`) |
+| Tests | `tests/unit/daily-ops.test.ts`, `tests/integration/daily-ops.test.ts` |
+
+Still missing to finish (see the review doc): restore the production database and turn demo login off on Production; real labour library and per diem rate; Arabic copy on the two new tabs; receipt intake via WhatsApp/Telegram → n8n; end-of-day summary message; a "Lite" navigation that hides modules not used in the pilot; `brain.use` (Brain branch) has no data migration for existing databases.
+
 ## Summary
 The MVP workflow (spec §38) is implemented and verified end-to-end through the real UI by an automated Playwright test. The application is a working Next.js 15 + PostgreSQL/Prisma platform with deterministic planning engines, role-based workspaces, approvals, execution tracking and exports. Demo data is connected and clearly labelled.
 

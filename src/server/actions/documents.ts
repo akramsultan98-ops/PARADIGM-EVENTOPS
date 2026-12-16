@@ -11,7 +11,7 @@ import { extractRuleBased } from "@/ai/rules";
 import { rateLimit } from "@/lib/rate-limit";
 import { run } from "./_util";
 
-const CATEGORIES = ["DRAWING", "SPEC", "QUOTE", "PHOTO", "ARTWORK", "BOQ", "CONTRACT", "GENERAL"];
+const CATEGORIES = ["DRAWING", "SPEC", "QUOTE", "PHOTO", "ARTWORK", "BOQ", "CONTRACT", "RECEIPT", "GENERAL"];
 
 /** Secure upload: type/size/magic-byte validation, hashed storage key, text extraction, and DRAFT extracted data for human review. */
 export async function uploadDocumentAction(form: FormData) {

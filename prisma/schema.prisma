@@ -466,6 +466,9 @@ model Project {
   status           ProjectStatus @default(PLANNING)
   budgetAmount     Decimal?      @db.Decimal(14, 2)
   currency         String        @default("EGP")
+  /// per diem per person per day — drives expected per diem on the Expenses tab (null = not set, never invented)
+  perDiemRate      Decimal?      @db.Decimal(14, 2)
+  perDiemCurrency  String?
   description      String?
   ownerId          String?
   projectManagerId String?
@@ -513,6 +516,8 @@ model Project {
   scenarios        ScenarioSimulation[]
   comments         Comment[]
   auditLogs        AuditLog[]
+  crewDays         CrewDayPlan[]
+  expenses         Expense[]
 
   @@unique([companyId, code])
   @@index([companyId, status])
@@ -1730,4 +1735,90 @@ model BrainMemoryApplication {
 
   @@index([memoryId])
   @@index([companyId, sessionId])
+}
+
+// ───────────────────────────── Daily operations: crew per day & expenses ─────────────────────────────
+
+enum ExpenseLedger {
+  PER_DIEM
+  OPERATIONS
+}
+
+enum ExpenseCategory {
+  PER_DIEM
+  MEALS
+  TRANSPORT
+  FUEL
+  MATERIALS
+  TOOLS
+  RENTALS
+  PRINTING
+  LABOR_DAILY
+  ACCOMMODATION
+  COMMUNICATION
+  OTHER
+}
+
+enum ExpenseStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+}
+
+/// Headcount per Cairo calendar day, per department and role (any department, any role — not only engine trades).
+model CrewDayPlan {
+  id            String   @id @default(cuid())
+  projectId     String
+  workDate      DateTime @db.Date
+  departmentKey String
+  role          String
+  /// lower-cased, trimmed role — one row per project/day/department/role
+  roleKey       String
+  plannedCount  Int
+  actualCount   Int?
+  shiftStart    String?
+  shiftEnd      String?
+  note          String?
+  createdById   String?
+  updatedById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, workDate, departmentKey, roleKey])
+  @@index([projectId, workDate])
+}
+
+/// Money spent during the day. Per diem is its own ledger (ledger = PER_DIEM ⇔ category = PER_DIEM).
+model Expense {
+  id                String          @id @default(cuid())
+  projectId         String
+  spentOn           DateTime        @db.Date
+  ledger            ExpenseLedger
+  category          ExpenseCategory
+  departmentKey     String?
+  description       String
+  amount            Decimal         @db.Decimal(14, 2)
+  currency          String
+  payee             String?
+  headcount         Int?
+  paymentMethod     PaymentMethod   @default(CASH)
+  receiptDocumentId String?
+  status            ExpenseStatus   @default(SUBMITTED)
+  recordedById      String
+  decidedById       String?
+  decidedAt         DateTime?
+  decisionNote      String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  project           Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, spentOn])
+  @@index([projectId, ledger, status])
 }
