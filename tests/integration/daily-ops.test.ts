@@ -10,6 +10,7 @@ import { demo, loadUser, ok } from "../support/session";
  */
 const S = vi.hoisted(() => ({ user: null as unknown as import("@/lib/auth/session").AuthUser }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("@/lib/auth/session", async (orig) => ({ ...(await orig<typeof import("@/lib/auth/session")>()), requireUser: vi.fn(async () => S.user), getCurrentUser: vi.fn(async () => S.user) }));
 
 const db = new PrismaClient();
@@ -181,5 +182,37 @@ describe("daily totals, confidentiality and export", () => {
     expect(perDiemText).not.toContain("Water and lunch");
     const crewOnly = await read((await buildDailyOpsWorkbook(await as(demo.production), projectId)).buffer);
     expect(crewOnly.worksheets.map((w) => w.name)).toEqual(["Crew per day"]);
+  });
+});
+
+/** Collects the text a server component tree renders (client components stay unrendered, their props are walked). */
+function texts(node: unknown, out: string[] = [], depth = 0): string[] {
+  if (depth > 60 || node == null || typeof node === "boolean") return out;
+  if (typeof node === "string" || typeof node === "number") { out.push(String(node)); return out; }
+  if (Array.isArray(node)) { node.forEach((n) => texts(n, out, depth + 1)); return out; }
+  if (typeof node === "object" && "props" in (node as object)) {
+    const props = (node as { props: Record<string, unknown> }).props ?? {};
+    for (const [k, v] of Object.entries(props)) if (k === "children" || k === "title" || k === "description") texts(v, out, depth + 1);
+  }
+  return out;
+}
+
+describe("Crew and Expenses tabs render for each role", () => {
+  it("the PM sees both ledgers and the crew grid; staff see only their own entries", async () => {
+    const { CrewTab, ExpensesTab } = await import("@/components/project/tab-daily-ops");
+    await as(demo.pm);
+    const crew = texts(await CrewTab({ id: projectId })).join(" ");
+    expect(crew).toContain("Crew per day");
+    expect(crew.toLowerCase()).toContain("electrician");
+    expect(crew).toContain("Hostess");
+    const exp = texts(await ExpensesTab({ id: projectId })).join(" ");
+    expect(exp).toContain("Per diem ledger");
+    expect(exp).toContain("Daily totals");
+    expect(exp).toContain("Generator rental");
+    await as(demo.member);
+    const own = texts(await ExpensesTab({ id: projectId })).join(" ");
+    expect(own).not.toContain("Daily totals");
+    expect(own).not.toContain("Generator rental");
+    expect(own).toContain("Per diem setup day 1");
   });
 });

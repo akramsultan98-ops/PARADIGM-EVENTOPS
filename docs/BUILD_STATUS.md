@@ -31,7 +31,9 @@ Built on `claude/akram-brain-memory`. EventOps stays standalone (no Paradigm Peo
 | Actions `src/server/actions/daily-ops.ts` | save / copy / delete crew day (department-scoped), record expense (receipt must belong to the project), approve / reject (four-eyes, atomic claim, reason required on reject), delete own submitted entry, set per diem rate |
 | UI | Project tabs **Crew per day** and **Daily expenses** (mobile quick-add with camera receipt, per diem asks for headcount); staff without `budget.read` see only their own entries |
 | Export | `/api/projects/[id]/daily-ops` → Daily summary · Per diem · Operations expenses · Crew per day (money sheets need `budget.read`) |
-| Tests | `tests/unit/daily-ops.test.ts`, `tests/integration/daily-ops.test.ts` |
+| Tests | `tests/unit/daily-ops.test.ts` (18), `tests/integration/daily-ops.test.ts` (16, incl. DB CHECK, parallel approval race, export sheets, tab render per role) |
+
+Run on 2026-12-16 (local PostgreSQL 16): `typecheck` clean · `lint` clean · unit **143/143** · integration **119/119** · `prisma migrate diff` migrations vs schema: no difference · `next build` successful. Not run: E2E/Playwright (no browser could be downloaded in this environment), visual check of the two new tabs.
 
 Still missing to finish (see the review doc): restore the production database and turn demo login off on Production; real labour library and per diem rate; Arabic copy on the two new tabs; receipt intake via WhatsApp/Telegram → n8n; end-of-day summary message; a "Lite" navigation that hides modules not used in the pilot; `brain.use` (Brain branch) has no data migration for existing databases.
 

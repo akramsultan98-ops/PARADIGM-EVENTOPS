@@ -31,7 +31,7 @@ const crewSchema = z.object({
   departmentKey: z.enum(DEPT_KEYS),
   role: z.string().trim().min(2, "Role is required").max(60),
   planned: z.coerce.number().int().min(0).max(500),
-  actual: z.union([z.literal(""), z.null(), z.undefined(), z.coerce.number().int().min(0).max(500)]).transform((v) => (v === "" || v == null ? null : v)),
+  actual: z.union([z.literal(""), z.coerce.number().int().min(0).max(500)]).nullish().transform((v) => (v === "" || v == null ? null : v)),
   shiftStart: hhmm, shiftEnd: hhmm,
   note: z.string().trim().max(300).optional(),
 });
@@ -105,7 +105,7 @@ const expenseSchema = z.object({
   description: z.string().trim().max(300),
   departmentKey: z.union([z.enum(DEPT_KEYS), z.literal("")]).optional().transform((v) => v || null),
   payee: z.string().trim().max(120).optional().transform((v) => v || null),
-  headcount: z.union([z.literal(""), z.null(), z.undefined(), z.coerce.number()]).transform((v) => (v === "" || v == null ? null : v)),
+  headcount: z.union([z.literal(""), z.coerce.number()]).nullish().transform((v) => (v === "" || v == null ? null : v)),
   paymentMethod: z.enum(["CASH", "CARD", "TRANSFER"]).default("CASH"),
   receiptDocumentId: z.string().max(40).optional().transform((v) => v || null),
 });
